@@ -14,7 +14,7 @@ export default defineConfig({
     preview_urls: true,
     vars: {
       VAPID_PUBLIC_KEY:
-        "BB1tnxU58COeKyFCGubAVzmykjZItFzQKFfi-XUOL3RpZuFajz3bqjnF-CjG5lyfsPFD9t57Lf-5XFWOQobkj7Q",
+        "BPjaalv-ZOI-eM4htVnhz5qh4lycfZ4xAdkvrCq3AtJakcrROKHm6tbIpfMk2Hq36_ytcxVPzMS1vx8E3vvATJM",
       VAPID_SUBJECT: "mailto:popote@vsantele.dev",
     },
   },

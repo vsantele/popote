@@ -41,6 +41,61 @@ You can preview the production build with `npm run preview`.
 
 > To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
 
+## Automatic deployment
+
+Pushing to `main` runs `.github/workflows/deploy.yml`, which installs the locked
+dependencies and deploys the Worker with Void. In the repository's GitHub
+Actions settings, add a secret named `CLOUDFLARE_API_TOKEN`. The token needs
+Workers Scripts: Edit, read access to bound resources, and edit access to
+products Void provisions.
+
+Add these optional repository variables if they apply to your Cloudflare
+account:
+
+- `CLOUDFLARE_ACCOUNT_ID` when the token can access multiple accounts.
+- `CLOUDFLARE_WORKERS_SUBDOMAIN` when the Worker has no preview URL; use the
+  account's subdomain, with or without `.workers.dev`.
+
+Set production app secrets on the Worker with Void before deploying. For
+authentication, configure the required `BETTER_AUTH_SECRET`:
+
+```sh
+pnpm exec void secret put BETTER_AUTH_SECRET
+```
+
+GitHub Actions does not upload local `.env` values, and existing Worker secrets
+are retained by subsequent deploys. `VAPID_PRIVATE_KEY` is optional and enables
+web push when set; configure any other secrets your enabled features need the
+same way.
+
+Void applies pending committed SQL migrations in `db/migrations/` as part of a
+deploy. Generate schema migrations before pushing:
+
+```sh
+pnpm exec void db generate
+```
+
+Review and commit the migration files. A code rollback does not undo a D1
+migration; review the migration and recovery plan before deploying database
+changes.
+
+## Updating GitHub Actions
+
+pnpm checks workflow action versions by default. Check for updates with
+`pnpm outdated --include-github-actions`, then update selected actions to their
+latest releases without changing application dependencies. This may include
+major upgrades, so review the release notes before merging:
+
+```sh
+pnpm update --latest --include-github-actions \
+  "actions/checkout" \
+  "pnpm/setup" \
+  "pullfrog/pullfrog"
+```
+
+pnpm pins updated actions to commit hashes and records their release tags in
+comments in the workflow files.
+
 ## Production behind Nginx
 
 The production hostname is `https://popote.vsantele.dev`. Keep DNS pointed at
