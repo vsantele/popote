@@ -20,3 +20,5 @@ peerDependencyRules:
     - vitest
   allowedVersions:
     vitest: "*"
+update:
+  githubActions: true
