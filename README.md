@@ -40,3 +40,23 @@ npm run build
 You can preview the production build with `npm run preview`.
 
 > To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+
+## Production behind Nginx
+
+The production hostname is `https://popote.vsantele.dev`. Keep DNS pointed at
+the Nginx server and proxy requests to the full `workers.dev` URL. Nginx must
+use the Worker hostname for the upstream `Host` header and TLS SNI, and serve a
+valid certificate for `popote.vsantele.dev` to browsers.
+
+`src/lib/public-origin.ts` is the canonical public origin used by production
+SvelteKit, Better Auth, and localized server redirects. If the public hostname
+changes, update that constant and redeploy. Production URLs are not derived
+from `X-Forwarded-Host` or `X-Forwarded-Proto`; those headers must not be used
+as a security boundary. Development continues to use the request origin, and
+the `ORIGIN`/`BETTER_AUTH_URL` overrides are only honored in development.
+
+After deploying, check that Nginx can reach the Worker over HTTPS and test
+French/English localized navigation, sign-in/sign-out, form submissions, and
+redirects through `https://popote.vsantele.dev`. The Worker `workers.dev` URL
+remains reachable directly, so do not treat Nginx-only access controls as
+protection for the app.

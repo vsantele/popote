@@ -1,6 +1,7 @@
 import { defineEnvVars } from "@sveltejs/kit/env";
 import { defineEnv, number, string, url } from "void/env";
 import { z } from "zod";
+import { PUBLIC_ORIGIN } from "./lib/public-origin.ts";
 
 export const variables = defineEnvVars({
   ORIGIN: {
@@ -70,7 +71,7 @@ export default defineEnv({
   VITE_APP_TITLE: string().default(
     "La Popote — Qui ramène quoi ? C'est réglé.",
   ),
-  VITE_APP_URL: url().default("https://popote.vsantele.dev"),
+  VITE_APP_URL: url().default(PUBLIC_ORIGIN),
   VITE_POLL_INTERVAL: number().default(5000),
   BETTER_AUTH_URL: url().optional(),
   BETTER_AUTH_SECRET: string().optional(),

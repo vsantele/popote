@@ -1,7 +1,7 @@
 import { sequence, type Handle } from "@sveltejs/kit/hooks";
 import { svelteKitHandler } from "better-auth/svelte-kit";
 import { SpanStatusCode, trace } from "@opentelemetry/api";
-import { building } from "$app/env";
+import { building, dev } from "$app/env";
 import * as env from "$app/env/private";
 import { waitUntil } from "cloudflare:workers";
 import { createAuth } from "#lib/server/auth.js";
@@ -10,10 +10,12 @@ import {
   flushCloudflareTelemetry,
 } from "#lib/server/telemetry.js";
 import { paraglideMiddleware } from "#lib/paraglide/server.js";
+import type { Locale } from "#lib/paraglide/runtime.js";
 import {
   getTextDirection,
   overwriteServerAsyncLocalStorage,
 } from "#lib/paraglide/runtime.js";
+import { paraglideMiddlewareWithPublicOrigin } from "#lib/server/public-origin.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 
 // Paraglide's generated middleware does `await import("async_hooks")` (a bare
@@ -28,22 +30,32 @@ overwriteServerAsyncLocalStorage(
   >[0],
 );
 
-const paraglideHandle: Handle = ({ event, resolve }) =>
-  paraglideMiddleware(
-    event.request,
-    ({ request: localizedRequest, locale }) => {
-      return resolve(
-        { ...event, request: localizedRequest },
-        {
-          transformPageChunk: ({ html }) => {
-            return html
-              .replace("%lang%", locale)
-              .replace("%dir%", getTextDirection(locale));
-          },
+const paraglideHandle: Handle = ({ event, resolve }) => {
+  const resolveLocalizedRequest = ({
+    request: localizedRequest,
+    locale,
+  }: {
+    request: Request;
+    locale: Locale;
+  }) =>
+    resolve(
+      { ...event, request: localizedRequest },
+      {
+        transformPageChunk: ({ html }) => {
+          return html
+            .replace("%lang%", locale)
+            .replace("%dir%", getTextDirection(locale));
         },
+      },
+    );
+
+  return dev
+    ? paraglideMiddleware(event.request, resolveLocalizedRequest)
+    : paraglideMiddlewareWithPublicOrigin(
+        event.request,
+        resolveLocalizedRequest,
       );
-    },
-  );
+};
 
 const authHandle: Handle = async ({ event, resolve }) => {
   const auth = createAuth();
